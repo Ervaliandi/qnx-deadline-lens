@@ -1,45 +1,12 @@
-# QNX Deadline Lens — Codelab
+# Codelab: Prove your QNX 8.0 build is real-time ready in 10 minutes
 
-Prove your QNX 8.0 build is real, and check that its timing stays in budget.
+Audience: QNX 8.0 developers (QNX Everywhere / SDP 8.0) shipping to QEMU, Raspberry Pi 5, aarch64 or x86_64.
 
-## What you need
+1. **Get the tool** — clone this repo, `python3 -m pip install -e .` (host: Linux/macOS/Windows, Python 3.9+).
+2. **Scan the example target app** — `qnx-deadline-lens examples/qnx-target-app --out report.md`. Open the report: every evidence row names the file and line where `qcc`, `sys/neutrino.h`, `MsgReceive`, `name_attach` and `SCHED_FIFO` live. That table is what reviewers mean by "genuine QNX connection".
+3. **Analyze timing** — add `--timing examples/logs/qemu-pass.csv`. Read per-thread headroom: the 1 ms sensor loop uses ~320 us mean, leaving ~650 us of slack.
+4. **Catch a miss** — rerun with `qemu-deadline-miss.csv`. Verdict flips to FAIL, exit code 2, and the risk list names the offending thread. Wire that exit code into CI so a timing regression breaks the build, not the product.
+5. **Use your own project** — point the scanner at your tree; emit CSV rows from your QNX target/QEMU instrumentation (`thread,priority,period_us,exec_us,jitter_us,deadline_us`) and repeat step 3.
+6. **Build for the target** — source the SDP 8.0 environment and `make` in `examples/qnx-target-app` to cross-compile with `qcc` for aarch64/x86_64.
 
-- QNX 8.0 with QNX SDP 8.0 and the `qcc` toolchain (aarch64 / x86_64)
-- A QNX target: QEMU or Raspberry Pi 5
-- Python on your host (Windows, macOS, or Linux)
-
-## Step 1 — Get the project
-
-Download `qnx-deadline-lens.zip` from this repository and extract it. It contains the host tool source, the example QNX target app (`sensor_service.c`, using QNX native IPC with `SCHED_FIFO` POSIX scheduling), timing logs, and tests.
-
-## Step 2 — Install the host tool
-
-```bash
-pip install -e .
-```
-
-## Step 3 — Scan for QNX evidence and analyze timing
-
-```bash
-qnx-deadline-lens examples/qnx-target-app --timing examples/logs/qemu-pass.csv --out report.md
-```
-
-The tool scans the project for genuine QNX evidence (not just README mentions) and analyzes the timing CSV for jitter, utilization, headroom, and deadline misses.
-
-## Step 4 — Read the report
-
-Open `report.md` (Markdown, HTML, and JSON output are supported). Check the evidence score and the timing headroom: average latency can look fine while jitter eats the deadline budget.
-
-## Step 5 — Use it in CI
-
-Exit code `0` means pass and `2` means fail, so a timing regression or missing QNX evidence can fail your pipeline automatically. Try the fail log in `examples/logs/` and watch the exit code change.
-
-## Step 6 — Run the tests
-
-```bash
-pytest
-```
-
-## Next steps
-
-Capture timing logs from your own QNX target on QEMU or Raspberry Pi 5 and feed them to the tool the same way.
+You now have reproducible evidence of both QNX targeting and real-time budget compliance.

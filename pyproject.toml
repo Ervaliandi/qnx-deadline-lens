@@ -1,0 +1,13 @@
+[build-system]
+requires=["setuptools>=61"]
+build-backend="setuptools.build_meta"
+[project]
+name="qnx-deadline-lens"
+version="1.0.0"
+description="Host tool that proves a QNX 8.0 build is real and its timing stays in budget"
+requires-python=">=3.9"
+license={text="MIT"}
+[project.scripts]
+qnx-deadline-lens="qnx_deadline_lens.cli:main"
+[tool.setuptools.packages.find]
+where=["src"]
